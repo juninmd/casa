@@ -11,7 +11,7 @@ use axum::{
     Router,
 };
 use base64::{engine::general_purpose::STANDARD as B64, Engine};
-use rsa::{pkcs8::DecodePublicKey, rand_core::{OsRng, RngCore}, Pkcs1v15Encrypt, RsaPublicKey};
+use rsa::{pkcs8::DecodePublicKey, PublicKey};
 use serde_json::{json, Value};
 use std::{collections::HashMap, sync::{Arc, Mutex}};
 
@@ -70,12 +70,12 @@ fn handshake(m: &Mock, params: &Value) -> Response<Body> {
         .lines()
         .filter(|l| !l.starts_with("-----"))
         .collect();
-    let Some(public) = B64.decode(body).ok().and_then(|der| RsaPublicKey::from_public_key_der(&der).ok()) else {
+    let Some(public) = B64.decode(body).ok().and_then(|der| PublicKey::from_public_key_der(&der).ok()) else {
         return plain(json!({ "error_code": 1003 }), None);
     };
     let mut key_iv = [0u8; 32];
-    OsRng.fill_bytes(&mut key_iv);
-    let enc = public.encrypt(&mut OsRng, Pkcs1v15Encrypt, &key_iv).unwrap();
+    getrandom::fill(&mut key_iv).unwrap();
+    let enc = public.pkcs1v15_encrypt(&key_iv).unwrap();
     let mut i = m.inner.lock().unwrap();
     i.handshakes += 1;
     i.counter += 1;
