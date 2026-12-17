@@ -11,8 +11,7 @@ export interface Rule {
 }
 
 export type AutomationEvent =
-  | { type: "state"; entity: string; to: boolean }
-  | { type: "time"; at: string };
+  { type: "state"; entity: string; to: boolean } | { type: "time"; at: string };
 
 export type States = Record<string, boolean>;
 

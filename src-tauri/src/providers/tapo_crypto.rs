@@ -4,7 +4,8 @@
 
 use base64::{engine::general_purpose::STANDARD as B64, Engine};
 use cbc::cipher::{block_padding::Pkcs7, BlockModeDecrypt, BlockModeEncrypt, KeyIvInit};
-use rsa::{pkcs8::EncodePublicKey, rand_core::OsRng, Pkcs1v15Encrypt, RsaPrivateKey};
+use getrandom::SysRng;
+use rsa::{pkcs8::EncodePublicKey, Pkcs1v15Encrypt, PrivateKey};
 use sha1::{Digest, Sha1};
 
 type Enc = cbc::Encryptor<aes::Aes128>;
@@ -25,11 +26,11 @@ pub fn login_params(user: &str, pass: &str, v2: bool) -> serde_json::Value {
     }
 }
 
-pub struct Keypair(RsaPrivateKey);
+pub struct Keypair(PrivateKey);
 
 impl Keypair {
     pub fn generate() -> Result<Self, String> {
-        RsaPrivateKey::new(&mut OsRng, 1024).map(Self).map_err(|e| format!("falha ao gerar chave RSA: {e}"))
+        PrivateKey::new(&mut SysRng, 1024).map(Self).map_err(|e| format!("falha ao gerar chave RSA: {e}"))
     }
 
     /// PEM exactly as the device expects: single-line base64 body, `\n` separators.

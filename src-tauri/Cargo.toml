@@ -18,7 +18,9 @@ serde_json = "1"
 tokio = { version = "1", features = ["net", "time", "sync", "rt", "macros"] }
 keyring = "4"
 reqwest = { version = "0.13", default-features = false, features = ["json", "rustls"] }
-rsa = "0.9"
+# PKCS#1 v1.5 e exigido pelo handshake do Tapo; no rsa 0.10 ele e opt-in.
+rsa = { version = "0.10", features = ["pkcs1v15"] }
+getrandom = { version = "0.4", features = ["sys_rng"] }
 aes = "0.9"
 cbc = { version = "0.2", features = ["alloc"] }
 sha1 = "0.11"
@@ -33,7 +35,9 @@ strip = true
 axum = "0.8"
 
 # Debug builds of the bignum code behind RSA-1024 keygen are unusably slow unoptimized.
-[profile.dev.package.num-bigint-dig]
+[profile.dev.package.crypto-bigint]
+opt-level = 3
+[profile.dev.package.crypto-primes]
 opt-level = 3
 [profile.dev.package.rsa]
 opt-level = 3
