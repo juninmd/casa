@@ -18,7 +18,7 @@ bun test                                 # pure logic tests (classifier, automat
 bun run lint                             # Biome on src and scripts
 bun run build                            # tsc --noEmit + production bundle in dist/
 bun run tauri build --debug --no-bundle  # debug binary in src-tauri/target/debug
-bun run gen:oui                          # regenerate src/data/oui-iot.json from the IEEE list
+bun run gen:oui <oui.csv>                # regenerate src/data/oui-iot.json from the IEEE CSV
 bun run screenshots                      # regenerate .github/assets/screenshots in demo mode
 ```
 
@@ -55,6 +55,6 @@ bun run screenshots                      # regenerate .github/assets/screenshots
 
 - Credentials for Tapo and Home Assistant live in the OS vault. Never commit tokens, passwords or device secrets.
 - `research/lan-scan.json` and `research/00-mapa-da-rede.md` are gitignored on purpose: they hold real MACs and hostnames. Keep them local.
-- `src/data/oui-iot.json` is generated; regenerate with `bun run gen:oui`, do not hand-edit.
+- `src/data/oui-iot.json` is generated; regenerate with `bun run gen:oui <oui.csv>`, do not hand-edit.
 - Use `bun` only (`bun.lock` is the lockfile); do not add `package-lock.json` or `yarn.lock`.
 - `bun run dev` runs demo data only; real device behavior needs `bun run tauri dev`.

@@ -7,7 +7,7 @@
 **Home assistant para desktop e celular, escrito uma vez em Tauri, React e Tailwind.**<br/>
 Liga e desliga tomadas Tapo e entidades do Home Assistant com credenciais guardadas no cofre do sistema, e mapeia a sua rede local sem enviar nada para a nuvem.
 
-![Tauri](https://img.shields.io/badge/Tauri-2.12-24c8db?style=for-the-badge&labelColor=0f172a&logo=tauri&logoColor=white)
+![Tauri](https://img.shields.io/badge/Tauri-2.13-24c8db?style=for-the-badge&labelColor=0f172a&logo=tauri&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61dafb?style=for-the-badge&labelColor=0f172a&logo=react&logoColor=white)
 ![Tailwind](https://img.shields.io/badge/Tailwind-4-38bdf8?style=for-the-badge&labelColor=0f172a&logo=tailwindcss&logoColor=white)
 ![Rust](https://img.shields.io/badge/Rust-stable-f97316?style=for-the-badge&labelColor=0f172a&logo=rust&logoColor=white)
@@ -108,20 +108,20 @@ Fluxo de um comando: a interface chama um comando Tauri, `service.rs` lê a conf
 
 - A Tapo usa o handshake RSA seguido de AES-128-CBC e `securePassthrough`, verificado contra o `python-kasa`. O login tenta primeiro o hash da senha da versão 2 e cai para a versão 1.
 - A varredura sonda as portas de um host em sequência e só paraleliza entre hosts. Disparar 30 conexões por host de uma vez perdia as portas dos aparelhos IoT.
-- O classificador (`src/core/classify.ts`) cruza o fabricante do MAC (tabela pública da IEEE em `src/data/oui-iot.json`, gerada por `bun run gen:oui`), as portas abertas e o banner HTTP.
+- O classificador (`src/core/classify.ts`) cruza o fabricante do MAC (tabela pública da IEEE em `src/data/oui-iot.json`, gerada por `bun run gen:oui <oui.csv>`), as portas abertas e o banner HTTP.
 
 ## Desenvolver
 
 ```sh
 bun install                          # dependências
 bun run lint                         # Biome em src e scripts
-bun test                             # 22 testes de lógica pura (classificador, automação, sincronização)
+bun test                             # 35 testes de lógica pura (classificador, automação, sincronização e store)
 bun run build                        # tsc + bundle de produção em dist/
 bun run tauri dev                    # app desktop com recarga
 bun run tauri build --debug --no-bundle   # binário de depuração em src-tauri/target/debug
-bun run gen:oui                      # regera src/data/oui-iot.json a partir da lista da IEEE
+bun run gen:oui <oui.csv>            # regera src/data/oui-iot.json a partir do CSV da IEEE
 bun run screenshots                  # regera .github/assets/screenshots com a UI real em modo demo
-cd src-tauri && cargo test --lib     # 31 testes Rust (3 ignorados: cofre real, varredura real, provedor real)
+cd src-tauri && cargo test --lib     # 34 testes Rust (3 ignorados: cofre real, varredura real, provedor real)
 ```
 
 A varredura real e a leitura de um provedor real ficam fora da suíte padrão, porque dependem da sua rede e do seu cofre:
@@ -133,6 +133,8 @@ CASA_LIVE_PROVIDER=<id> cargo test --lib live_provider -- --ignored --nocapture 
 ```
 
 `bun run screenshots` precisa de um Chromium ou Edge instalado; defina `CHROME_PATH` se ele não estiver num caminho comum.
+
+O CSV público da IEEE usado por `bun run gen:oui` fica em <https://standards-oui.ieee.org/oui/oui.csv>; salve o arquivo e passe o caminho como argumento.
 
 ### Estrutura
 
@@ -163,7 +165,7 @@ Commits seguem Conventional Commits, um assunto por commit, com o motivo no corp
 | Cofre | segredos no Credential Manager (Windows), Keychain (macOS) ou Secret Service (Linux); a interface só grava, apaga e consulta se existe; o `Debug` de `Secret` é redigido |
 | Destino | só IPv4 privado na porta 80 para Tapo; `http` apenas para endereços locais, `https` para qualquer um; URL sem usuário, senha, query ou fragmento |
 | Vínculo | o segredo guardado fica preso ao destino: mudar o IP ou a URL exige digitar a credencial de novo |
-| Rede | requisições sem proxy do sistema e sem seguir redirecionamentos |
+| Rede | Tapo e Home Assistant em http local ignoram proxy do sistema; nenhuma requisição segue redirecionamentos |
 | Comandos | Home Assistant só aceita domínios que ligam e desligam; fechaduras ficam somente leitura |
 | Falha de login | depois de uma recusa, o app para de tentar até você corrigir a credencial, para não repetir tentativas com uma credencial errada |
 
