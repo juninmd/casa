@@ -60,9 +60,9 @@ export function Shell({ page, onNavigate, children }: Props) {
         onNavigate(id);
         return;
       }
-      document
+      void document
         .startViewTransition(() => flushSync(() => onNavigate(id)))
-        .finished.finally(focusTitle);
+        .finished.then(focusTitle, focusTitle);
     },
     [page, onNavigate],
   );

@@ -21,7 +21,9 @@ const device: DeviceDto = {
 };
 
 let providers: ProviderView[] = [provider];
-let releaseListing: (() => void) | null = null;
+let pending: Array<
+  (r: { devices: DeviceDto[]; errors: { providerId: string; message: string }[] }) => void
+> = [];
 
 mock.module("../platform/providers", () => ({
   errText: (e: unknown) => String(e),
@@ -31,10 +33,10 @@ mock.module("../platform/providers", () => ({
   },
   saveProvider: async () => provider,
   setPower: async () => {},
-  // The first poll stays in flight until the test releases it.
+  // Each poll stays in flight until the test resolves it.
   listDevices: () =>
     new Promise((resolve) => {
-      releaseListing = () => resolve({ devices: [device], errors: [] });
+      pending.push(resolve as never);
     }),
 }));
 
@@ -50,10 +52,27 @@ describe("providers refresh", () => {
     useProviders.setState({ providers: [] });
     await useProviders.getState().refresh(); // what remove() -> load() ends up doing
 
-    releaseListing?.();
+    pending[0]?.({ devices: [device], errors: [] });
     await inFlight;
 
     expect(useStore.getState().entities.some((e) => e.source === "provider")).toBe(false);
     expect(useProviders.getState().refreshing).toBe(false);
+  });
+
+  test("a stale poll cannot overwrite a newer poll's provider errors", async () => {
+    pending = [];
+    useProviders.setState({ providers: [provider], errors: {}, refreshing: false });
+    const older = useProviders.getState().refresh();
+    const newer = useProviders.getState().refresh();
+
+    pending[1]?.({ devices: [device], errors: [] });
+    await newer;
+    pending[0]?.({
+      devices: [device],
+      errors: [{ providerId: "p1", message: "timeout" }],
+    });
+    await older;
+
+    expect(useProviders.getState().errors).toEqual({});
   });
 });

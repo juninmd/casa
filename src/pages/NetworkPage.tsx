@@ -36,7 +36,7 @@ export function NetworkPage() {
   };
 
   const startScan = () => {
-    if (valid) void scan(prefix);
+    if (valid && !scanning) void scan(prefix);
   };
 
   return (
@@ -69,7 +69,7 @@ export function NetworkPage() {
             type="submit"
             variant="primary"
             size="lg"
-            disabled={!valid}
+            disabled={!valid || scanning}
             loading={scanning}
             iconStart={<Broadcast size={20} weight="duotone" aria-hidden />}
           >
