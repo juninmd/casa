@@ -1,14 +1,27 @@
-import { useEffect, useState } from "react";
-import { AutomationsPage } from "./pages/AutomationsPage";
-import { EnergyPage } from "./pages/EnergyPage";
+import { Spinner } from "@juninmd/sonido";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { HomePage } from "./pages/HomePage";
-import { NetworkPage } from "./pages/NetworkPage";
-import { ProvidersPage } from "./pages/ProvidersPage";
-import { RoadmapPage } from "./pages/RoadmapPage";
 import { useProviders } from "./state/providers";
 import { Ambient } from "./ui/Ambient";
 import { type PageId, Shell } from "./ui/Shell";
 import { useSpotlight } from "./ui/useSpotlight";
+
+// Secondary screens load on first visit, keeping the initial bundle focused on Home.
+const NetworkPage = lazy(() =>
+  import("./pages/NetworkPage").then((m) => ({ default: m.NetworkPage })),
+);
+const ProvidersPage = lazy(() =>
+  import("./pages/ProvidersPage").then((m) => ({ default: m.ProvidersPage })),
+);
+const AutomationsPage = lazy(() =>
+  import("./pages/AutomationsPage").then((m) => ({ default: m.AutomationsPage })),
+);
+const EnergyPage = lazy(() =>
+  import("./pages/EnergyPage").then((m) => ({ default: m.EnergyPage })),
+);
+const RoadmapPage = lazy(() =>
+  import("./pages/RoadmapPage").then((m) => ({ default: m.RoadmapPage })),
+);
 
 const REFRESH_MS = 30_000;
 
@@ -40,12 +53,24 @@ export function App() {
     <>
       <Ambient />
       <Shell page={page} onNavigate={setPage}>
-        {page === "home" && <HomePage onOpenProviders={() => setPage("providers")} />}
-        {page === "network" && <NetworkPage />}
-        {page === "providers" && <ProvidersPage />}
-        {page === "auto" && <AutomationsPage />}
-        {page === "energy" && <EnergyPage />}
-        {page === "roadmap" && <RoadmapPage />}
+        <Suspense
+          fallback={
+            <div
+              className="grid min-h-60 place-items-center"
+              role="status"
+              aria-label="Carregando página"
+            >
+              <Spinner size={22} />
+            </div>
+          }
+        >
+          {page === "home" && <HomePage onOpenProviders={() => setPage("providers")} />}
+          {page === "network" && <NetworkPage />}
+          {page === "providers" && <ProvidersPage />}
+          {page === "auto" && <AutomationsPage />}
+          {page === "energy" && <EnergyPage />}
+          {page === "roadmap" && <RoadmapPage />}
+        </Suspense>
       </Shell>
     </>
   );
