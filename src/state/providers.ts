@@ -85,15 +85,20 @@ export const useProviders = create<ProvidersStore>((set, get) => ({
     set({ refreshing: true });
     try {
       const { devices, errors } = await listDevices();
-      // A newer poll, or a command that started/finished meanwhile, makes this snapshot stale:
-      // applying it would flip a just-toggled device back to its old state until the next poll.
-      if (seq === refreshSeq && useStore.getState().commandEpoch === epoch) {
-        const labels = new Map(get().providers.map((p) => [p.id, p.label]));
-        useStore
-          .getState()
-          .setProviderEntities(devices.map((d) => toEntity(d, labels.get(d.providerId) ?? "Casa")));
+      // A newer poll owns both entities and errors; an older reply must not overwrite either.
+      if (seq === refreshSeq) {
+        set({ errors: Object.fromEntries(errors.map((x) => [x.providerId, x.message])) });
+        // A command that started/finished meanwhile makes this snapshot stale:
+        // applying it would flip a just-toggled device back to its old state until the next poll.
+        if (useStore.getState().commandEpoch === epoch) {
+          const labels = new Map(get().providers.map((p) => [p.id, p.label]));
+          useStore
+            .getState()
+            .setProviderEntities(
+              devices.map((d) => toEntity(d, labels.get(d.providerId) ?? "Casa")),
+            );
+        }
       }
-      set({ errors: Object.fromEntries(errors.map((x) => [x.providerId, x.message])) });
     } catch (e) {
       set({ errors: { _: errText(e) } });
     } finally {

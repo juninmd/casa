@@ -47,6 +47,8 @@ const canToggle = (e: Entity) =>
   e.kind !== "sensor" &&
   (e.source === "demo" || (e.source === "provider" && !!e.controllable && e.online));
 
+let scanSeq = 0;
+
 export const useStore = create<Store>((set, get) => ({
   entities: DEMO_ENTITIES,
   rules: DEMO_RULES,
@@ -121,14 +123,16 @@ export const useStore = create<Store>((set, get) => ({
     set({ rules: get().rules.map((r) => (r.id === id ? { ...r, enabled: !r.enabled } : r)) }),
 
   scan: async (prefix) => {
+    const seq = ++scanSeq; // a newer scan makes an older reply or failure stale
     set({ scanning: true, scanError: null });
     try {
       const { hosts, mode } = await scanLan(prefix);
-      set({ scanned: hosts.map((host) => ({ host, c: classify(host) })), scanMode: mode });
+      if (seq === scanSeq)
+        set({ scanned: hosts.map((host) => ({ host, c: classify(host) })), scanMode: mode });
     } catch (err) {
-      set({ scanError: err instanceof Error ? err.message : String(err) });
+      if (seq === scanSeq) set({ scanError: err instanceof Error ? err.message : String(err) });
     } finally {
-      set({ scanning: false });
+      if (seq === scanSeq) set({ scanning: false });
     }
   },
 
