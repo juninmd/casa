@@ -2,7 +2,7 @@ name: Central Security Scan
 
 on:
   push:
-    branches: ["feat/casa-home-assistant"]
+    branches: [master]
   workflow_dispatch:
 
 permissions:
