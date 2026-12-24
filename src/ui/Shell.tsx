@@ -1,23 +1,28 @@
-import { Broadcast, ChartLineUp, House, Lightning, MapTrifold, Plugs } from "@phosphor-icons/react";
-import { type ComponentType, type ReactNode, useCallback } from "react";
+import {
+  Broadcast,
+  ChartLineUp,
+  House,
+  Lightning,
+  MagnifyingGlass,
+  MapTrifold,
+  Plugs,
+} from "@phosphor-icons/react";
+import { type ComponentType, type ReactNode, useCallback, useState } from "react";
 import { flushSync } from "react-dom";
+import { PAGES, type PageId } from "../core/palette";
+import { AppPalette } from "./AppPalette";
 import type { IconProps } from "./kinds";
 
-export type PageId = "home" | "network" | "providers" | "auto" | "energy" | "roadmap";
+export type { PageId };
 
-const NAV: {
-  id: PageId;
-  label: string;
-  short?: string;
-  Icon: ComponentType<IconProps & { "aria-hidden"?: boolean }>;
-}[] = [
-  { id: "home", label: "Início", Icon: House },
-  { id: "network", label: "Rede", Icon: Broadcast },
-  { id: "providers", label: "Provedores", short: "Contas", Icon: Plugs },
-  { id: "auto", label: "Automações", short: "Regras", Icon: Lightning },
-  { id: "energy", label: "Energia", Icon: ChartLineUp },
-  { id: "roadmap", label: "Roadmap", Icon: MapTrifold },
-];
+const NAV_ICON: Record<PageId, ComponentType<IconProps & { "aria-hidden"?: boolean }>> = {
+  home: House,
+  network: Broadcast,
+  providers: Plugs,
+  auto: Lightning,
+  energy: ChartLineUp,
+  roadmap: MapTrifold,
+};
 
 interface Props {
   page: PageId;
@@ -44,6 +49,10 @@ function Logo() {
 }
 
 export function Shell({ page, onNavigate, children }: Props) {
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const openPalette = useCallback(() => setPaletteOpen(true), []);
+  const closePalette = useCallback(() => setPaletteOpen(false), []);
+
   // Same-document view transition; browsers without it just swap. Focus follows the new page.
   const go = useCallback(
     (id: PageId) => {
@@ -73,11 +82,23 @@ export function Shell({ page, onNavigate, children }: Props) {
         aria-label="Principal"
         className="glass hidden w-64 shrink-0 flex-col gap-1.5 rounded-[28px] p-4 md:flex"
       >
-        <div className="mb-5 mt-1">
+        <div className="mb-4 mt-1">
           <Logo />
         </div>
-        {NAV.map(({ id, label, Icon }) => {
+        <button
+          type="button"
+          onClick={openPalette}
+          className="mb-4 flex min-h-11 items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-3 text-sm text-mute transition-colors hover:bg-white/10 hover:text-ink"
+        >
+          <MagnifyingGlass size={18} weight="duotone" aria-hidden />
+          <span className="flex-1 text-left">Buscar…</span>
+          <kbd className="rounded-md border border-white/15 px-1.5 py-0.5 font-mono text-[10px] text-mute">
+            Ctrl K
+          </kbd>
+        </button>
+        {PAGES.map(({ id, label }) => {
           const active = page === id;
+          const Icon = NAV_ICON[id];
           return (
             <button
               key={id}
@@ -111,8 +132,9 @@ export function Shell({ page, onNavigate, children }: Props) {
         aria-label="Principal"
         className="glass dock fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-10 grid grid-cols-6 rounded-[28px] p-1.5 md:hidden"
       >
-        {NAV.map(({ id, label, short, Icon }) => {
+        {PAGES.map(({ id, label, short }) => {
           const active = page === id;
+          const Icon = NAV_ICON[id];
           return (
             <button
               key={id}
@@ -130,6 +152,17 @@ export function Shell({ page, onNavigate, children }: Props) {
           );
         })}
       </nav>
+
+      <button
+        type="button"
+        onClick={openPalette}
+        aria-label="Buscar comandos"
+        className="glass fixed bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+5.5rem)] right-4 z-10 grid size-12 place-items-center rounded-2xl text-ink md:hidden"
+      >
+        <MagnifyingGlass size={22} weight="duotone" aria-hidden />
+      </button>
+
+      <AppPalette open={paletteOpen} onClose={closePalette} onOpen={openPalette} onNavigate={go} />
     </div>
   );
 }
