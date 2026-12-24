@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { fire, type Rule, type States } from "../core/automation";
 import { classify } from "../core/classify";
+import { canToggle } from "../core/entity";
 import type { Classification, Entity, Host } from "../core/types";
 import { DEMO_ENTITIES, DEMO_RULES, SCENES } from "../data/demo";
 import { type ScanMode, scanLan } from "../platform/scan";
@@ -43,9 +44,6 @@ const statesOf = (es: Entity[]): States => Object.fromEntries(es.map((e) => [e.i
 const withStates = (es: Entity[], s: States): Entity[] =>
   es.map((e) => ({ ...e, on: s[e.id] ?? e.on }));
 const keep = (log: string[], more: string[]) => [...more, ...log].slice(0, 30);
-const canToggle = (e: Entity) =>
-  e.kind !== "sensor" &&
-  (e.source === "demo" || (e.source === "provider" && !!e.controllable && e.online));
 
 let scanSeq = 0;
 

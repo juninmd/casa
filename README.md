@@ -79,7 +79,8 @@ bun run tauri dev      # app desktop, varredura nativa e provedores reais
 
 1. Abra **Provedores** e escolha **Tapo** ou **Home Assistant**.
 2. Tapo: informe os IPs (ou use o botão que importa os Tapo achados na varredura), o e-mail e a senha da conta TP-Link. Home Assistant: a URL e um token de acesso de longa duração.
-3. Clique em **Salvar e testar**. O resultado aparece na hora, por exemplo:
+3. Pressione **Ctrl+K** (ou use **Buscar…**) para abrir a paleta de comandos: ela navega entre as telas, aplica cenas, simula horários e liga/desliga dispositivos com busca difusa.
+4. Clique em **Salvar e testar**. O resultado aparece na hora, por exemplo:
 
 ```text
 3 dispositivo(s) acessíveis
@@ -115,7 +116,7 @@ Fluxo de um comando: a interface chama um comando Tauri, `service.rs` lê a conf
 ```sh
 bun install                          # dependências
 bun run lint                         # Biome em src e scripts
-bun test                             # 35 testes de lógica pura (classificador, automação, sincronização e store)
+bun test                             # 40 testes (classificador, automação, sincronização, store e paleta de comandos)
 bun run build                        # tsc + bundle de produção em dist/
 bun run tauri dev                    # app desktop com recarga
 bun run tauri build --debug --no-bundle   # binário de depuração em src-tauri/target/debug

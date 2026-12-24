@@ -191,7 +191,12 @@ export const FEATURES: Feature[] = [
       "Janela fullscreen, retorno automático por inatividade",
     ],
     ["Planta baixa interativa", "viavel", `${OH},${DZ},Jeedom`, "SVG com entidades posicionadas"],
-    ["Busca global / paleta de comandos", "viavel", HA, "Ctrl+K sobre entidades, páginas e ações"],
+    [
+      "Busca global / paleta de comandos",
+      "proto",
+      HA,
+      "Ctrl+K busca e executa páginas, cenas, relógio e dispositivos",
+    ],
     ["Badges e status de relance", "viavel", HA, "Contagem de luzes acesas e câmeras já existe"],
     ["Internacionalização", "viavel", "Homarr,Dashy", "UI hoje fixa em pt-BR"],
     ["Mapa com zonas e pessoas", "viavel", HA, "Leaflet/MapLibre"],
