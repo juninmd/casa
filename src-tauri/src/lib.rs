@@ -1,4 +1,5 @@
 mod config;
+mod gateway;
 mod net_guard;
 mod providers;
 mod scan;
@@ -15,6 +16,12 @@ use tauri::{Manager, State};
 async fn scan_lan(prefix: String) -> Result<Vec<Host>, String> {
     let octets = scan::parse_prefix(&prefix)?;
     Ok(scan::sweep(octets).await)
+}
+
+/// `None` when the OS does not tell; the classifier then falls back to the usual router addresses.
+#[tauri::command(async)]
+fn default_gateway() -> Option<String> {
+    gateway::default_gateway()
 }
 
 #[tauri::command]
@@ -68,6 +75,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             scan_lan,
+            default_gateway,
             providers_list,
             provider_save,
             provider_remove,

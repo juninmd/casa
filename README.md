@@ -109,7 +109,7 @@ Fluxo de um comando: a interface chama um comando Tauri, `service.rs` lê a conf
 
 - A Tapo usa o handshake RSA seguido de AES-128-CBC e `securePassthrough`, verificado contra o `python-kasa`. O login tenta primeiro o hash da senha da versão 2 e cai para a versão 1.
 - A varredura sonda as portas de um host em sequência e só paraleliza entre hosts. Disparar 30 conexões por host de uma vez perdia as portas dos aparelhos IoT.
-- O classificador (`src/core/classify.ts`) cruza o fabricante do MAC (tabela pública da IEEE em `src/data/oui-iot.json`, gerada por `bun run gen:oui <oui.csv>`), as portas abertas e o banner HTTP.
+- O classificador (`src/core/classify.ts`) cruza o fabricante do MAC (tabela pública da IEEE em `src/data/oui-iot.json`, gerada por `bun run gen:oui <oui.csv>`), as portas abertas, o banner HTTP e o gateway padrão do computador. O que o aparelho responde vale mais que o endereço ou um MAC aleatório.
 
 ## Desenvolver
 

@@ -20,12 +20,14 @@ export function isPrivateMac(mac: string | null): boolean {
 }
 
 const has = (v: string, re: RegExp) => re.test(v);
+const subnetOf = (ip: string) => ip.slice(0, ip.lastIndexOf("."));
 
 /**
  * Heuristic fingerprint from MAC vendor + open ports + HTTP Server header.
  * It never authenticates to anything; every result is a hypothesis with its reasons.
+ * `gateway` is this machine's default route; without it the router is guessed from its address.
  */
-export function classify(host: Host): Classification {
+export function classify(host: Host, gateway?: string | null): Classification {
   const vendor = vendorOf(host.mac);
   const reasons: string[] = [];
   const ports = new Set(host.ports);
@@ -38,17 +40,9 @@ export function classify(host: Host): Classification {
   if (vendor) reasons.push(`OUI: ${vendor}`);
   if (host.ports.length) reasons.push(`portas abertas: ${host.ports.join(", ")}`);
 
-  if (isPrivateMac(host.mac) && !vendor) {
-    reasons.push("MAC aleatório (privacidade do Wi-Fi)");
-    return done({
-      kind: "phone",
-      label: "Celular/notebook",
-      integration: null,
-      confidence: "média",
-    });
-  }
-  if (host.ip.endsWith(".1") && (ports.has(80) || ports.has(443) || ports.has(1900))) {
-    reasons.push("gateway da sub-rede");
+  const known = !!gateway && subnetOf(gateway) === subnetOf(host.ip);
+  if (known && host.ip === gateway) {
+    reasons.push("gateway padrão deste computador");
     return done({ kind: "router", label: "Roteador/ONT", integration: "upnp", confidence: "alta" });
   }
   if (has(vendor, /tuya/i) || ports.has(6668)) {
@@ -76,6 +70,16 @@ export function classify(host: Host): Classification {
       label: has(vendor, /intelbras/i) ? "Câmera Intelbras" : "Câmera IP",
       integration: "rtsp/onvif",
       confidence: vendor ? "alta" : "média",
+    });
+  }
+  // A guess by address: weaker than a service the host answers, stronger than the vendor alone.
+  if (!known && /\.(1|254)$/.test(host.ip) && [80, 443, 1900].some((p) => ports.has(p))) {
+    reasons.push("endereço típico de roteador na sub-rede");
+    return done({
+      kind: "router",
+      label: "Roteador/ONT",
+      integration: "upnp",
+      confidence: "média",
     });
   }
   if (has(vendor, /amazon/i)) {
@@ -110,12 +114,22 @@ export function classify(host: Host): Classification {
       confidence: "baixa",
     });
   }
-  if (has(vendor, /samsung|lg /i)) {
+  if (has(vendor, /samsung|\blg\b/i)) {
     return done({
       kind: "media",
       label: "TV/eletro (Samsung/LG)",
       integration: "smartthings / webos",
       confidence: "baixa",
+    });
+  }
+  // Last on purpose: a randomized MAC says nothing once the host answered something recognizable.
+  if (isPrivateMac(host.mac) && !vendor) {
+    reasons.push("MAC aleatório (privacidade do Wi-Fi)");
+    return done({
+      kind: "phone",
+      label: "Celular/notebook",
+      integration: null,
+      confidence: host.ports.length ? "baixa" : "média",
     });
   }
   return done({ kind: "unknown", label: "Desconhecido", integration: null, confidence: "baixa" });

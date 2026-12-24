@@ -1,5 +1,7 @@
 import type { Host } from "../core/types";
 
+export const LAN_GATEWAY = "192.168.1.1";
+
 // Synthetic /24 snapshot: example addresses and placeholder MAC suffixes (vendor OUI only).
 // Used by the browser/demo build, where there is no native `scan_lan` command.
 export const LAN_FIXTURE: Host[] = [
