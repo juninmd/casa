@@ -2,6 +2,7 @@ import { Spinner } from "@juninmd/sonido";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { HomePage } from "./pages/HomePage";
 import { useProviders } from "./state/providers";
+import { useStore } from "./state/store";
 import { Ambient } from "./ui/Ambient";
 import { type PageId, Shell } from "./ui/Shell";
 import { useSpotlight } from "./ui/useSpotlight";
@@ -24,6 +25,8 @@ const RoadmapPage = lazy(() =>
 );
 
 const REFRESH_MS = 30_000;
+/** Well under a minute, so a rule runs in the minute it names even if a timer is late. */
+const CLOCK_MS = 10_000;
 
 export function App() {
   const [page, setPage] = useState<PageId>("home");
@@ -39,6 +42,12 @@ export function App() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  // Time rules run while the app is open, on any screen and with the window minimized.
+  useEffect(() => {
+    const t = setInterval(() => useStore.getState().tick(new Date()), CLOCK_MS);
+    return () => clearInterval(t);
+  }, []);
 
   // Poll only while the window is visible and there is something to poll.
   useEffect(() => {

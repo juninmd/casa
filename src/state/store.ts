@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { fire, type Rule, type States } from "../core/automation";
+import { fire, minutesSince, type Rule, type States } from "../core/automation";
 import { classify } from "../core/classify";
 import { canToggle } from "../core/entity";
 import type { Classification, Entity, Host } from "../core/types";
@@ -35,6 +35,8 @@ interface Store {
   toggle: (id: string) => void;
   applyScene: (id: string) => void;
   fireTime: (at: string) => void;
+  /** Runs the enabled time rules whose minute arrived since the previous tick. */
+  tick: (now: Date) => void;
   toggleRule: (id: string) => void;
   scan: (prefix: string) => Promise<void>;
   importHost: (s: Scanned) => void;
@@ -46,6 +48,7 @@ const withStates = (es: Entity[], s: States): Entity[] =>
 const keep = (log: string[], more: string[]) => [...more, ...log].slice(0, 30);
 
 let scanSeq = 0;
+let lastTick = new Date();
 
 export const useStore = create<Store>((set, get) => ({
   entities: DEMO_ENTITIES,
@@ -101,6 +104,22 @@ export const useStore = create<Store>((set, get) => ({
     const next = withStates(entities, r.states);
     set({ entities: next, log: keep(log, [`Relógio simulado: ${at}`, ...r.log]) });
     void get().sendReal(entities, next);
+  },
+
+  tick: (now) => {
+    const due = minutesSince(lastTick, now);
+    lastTick = now;
+    for (const at of due) {
+      const { entities, rules, log } = get();
+      const wanted = rules.some(
+        (r) => r.enabled && r.trigger.type === "time" && r.trigger.at === at,
+      );
+      if (!wanted) continue;
+      const r = fire(statesOf(entities), rules, { type: "time", at });
+      const next = withStates(entities, r.states);
+      set({ entities: next, log: keep(log, [`Horário: ${at}`, ...r.log]) });
+      void get().sendReal(entities, next);
+    }
   },
 
   sendReal: (prev, next) =>

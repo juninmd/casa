@@ -60,3 +60,20 @@ export function fire(states: States, rules: Rule[], event: AutomationEvent): Fir
   }
   return { states: next, log };
 }
+
+/** A longer gap means the computer slept; replaying old times would act on the house hours late. */
+export const MAX_CATCH_UP_MIN = 5;
+
+const hhmm = (d: Date) =>
+  `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+
+/** "HH:MM" of every minute that started after `last` up to `now`, oldest first. */
+export function minutesSince(last: Date, now: Date): string[] {
+  const minute = (d: Date) => Math.floor(d.getTime() / 60_000);
+  const gap = minute(now) - minute(last);
+  if (gap <= 0) return []; // same minute, or the clock was set back
+  const from = gap > MAX_CATCH_UP_MIN ? 0 : gap - 1;
+  return Array.from({ length: from + 1 }, (_, i) =>
+    hhmm(new Date(now.getTime() - (from - i) * 60_000)),
+  );
+}
