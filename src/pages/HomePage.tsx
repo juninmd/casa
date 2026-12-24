@@ -1,6 +1,7 @@
 import { Button, Card, EmptyState, Spinner } from "@juninmd/sonido";
 import { ArrowsClockwise, FilmSlate, Moon, Plugs, SignOut } from "@phosphor-icons/react";
 import { useMemo, useState } from "react";
+import { isTurnedOn } from "../core/types";
 import { availableScenes } from "../data/demo";
 import { useProviders, useVisibleEntities } from "../state/providers";
 import { useStore } from "../state/store";
@@ -24,7 +25,7 @@ export function HomePage({ onOpenProviders }: { onOpenProviders: () => void }) {
     const list = r === "Todos" ? entities : entities.filter((e) => e.room === r);
     return {
       total: list.length,
-      lit: list.filter((e) => e.on && e.online && e.kind === "light").length,
+      on: list.filter(isTurnedOn).length,
     };
   };
 
