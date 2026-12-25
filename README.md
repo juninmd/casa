@@ -116,13 +116,13 @@ Fluxo de um comando: a interface chama um comando Tauri, `service.rs` lê a conf
 ```sh
 bun install                          # dependências
 bun run lint                         # Biome em src e scripts
-bun test                             # 40 testes (classificador, automação, sincronização, store e paleta de comandos)
+bun test                             # testes do frontend (classificador, automação, sincronização, store e paleta de comandos)
 bun run build                        # tsc + bundle de produção em dist/
 bun run tauri dev                    # app desktop com recarga
 bun run tauri build --debug --no-bundle   # binário de depuração em src-tauri/target/debug
 bun run gen:oui <oui.csv>            # regera src/data/oui-iot.json a partir do CSV da IEEE
 bun run screenshots                  # regera .github/assets/screenshots com a UI real em modo demo
-cd src-tauri && cargo test --lib     # 34 testes Rust (3 ignorados: cofre real, varredura real, provedor real)
+cd src-tauri && cargo test --lib     # testes Rust (3 ficam ignorados: cofre real, varredura real, provedor real)
 ```
 
 A varredura real e a leitura de um provedor real ficam fora da suíte padrão, porque dependem da sua rede e do seu cofre:

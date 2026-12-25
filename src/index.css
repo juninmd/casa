@@ -47,6 +47,16 @@
   --sn-color-warning: var(--color-amber);
   --sn-color-danger: var(--color-rose);
   --sn-color-info: var(--color-sky);
+  /* Sonido 3 gave buttons and switches their own tokens; without these they fall back to its white and black. */
+  --sn-color-btn-primary-bg: var(--color-teal);
+  --sn-color-btn-primary-fg: #04120f;
+  --sn-color-btn-primary-border: var(--color-teal);
+  --sn-color-btn-primary-press: #25a893;
+  --sn-color-btn-secondary-bg: rgb(255 255 255 / 0.09);
+  --sn-color-btn-secondary-fg: var(--color-ink);
+  --sn-color-btn-secondary-hover: rgb(255 255 255 / 0.16);
+  --sn-color-btn-secondary-border: var(--color-line);
+  --sn-color-border-control: rgb(255 255 255 / 0.34);
   --sn-gradient: linear-gradient(135deg, #3de0c3, #6f9bff);
   --sn-gradient-soft: linear-gradient(135deg, rgb(61 224 195 / 0.16), rgb(61 224 195 / 0.04));
   --sn-glass: rgb(255 255 255 / 0.04);
