@@ -72,7 +72,7 @@ export function AutomationsPage() {
                 <Switch
                   checked={r.enabled}
                   onChange={() => toggleRule(r.id)}
-                  label="Ativa"
+                  label={r.enabled ? "Ativa" : "Pausada"}
                   className="mt-0.5 shrink-0"
                 />
               </div>

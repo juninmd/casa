@@ -68,11 +68,11 @@ export function EnergyPage() {
         icon={<ChartLineUp size={22} weight="duotone" />}
         description="Dados simulados: medidores reais (Tapo P110, Shelly) entram na próxima fase."
         aside={
-          <div className="grid grid-cols-3 gap-2">
+          <div className="col-span-full grid grid-cols-3 gap-2">
             <StatTile
               label="Hoje"
               value={<CountUp value={total} format={(n) => n.toFixed(1)} />}
-              hint="kWh nas 24 h"
+              hint="kWh"
               tone="accent"
             />
             <StatTile
@@ -84,7 +84,7 @@ export function EnergyPage() {
             <StatTile
               label="Média"
               value={<CountUp value={total / 24} format={(n) => n.toFixed(2)} />}
-              hint="kWh por hora"
+              hint="kWh/h"
             />
           </div>
         }
