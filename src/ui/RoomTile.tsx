@@ -26,13 +26,14 @@ export function hueOf(name: string): number {
 interface Props {
   name: string;
   active: boolean;
-  lit: number;
+  /** Devices of any kind currently on, matching what their cards say. */
+  on: number;
   total: number;
   onSelect: () => void;
   index: number;
 }
 
-export function RoomTile({ name, active, lit, total, onSelect, index }: Props) {
+export function RoomTile({ name, active, on, total, onSelect, index }: Props) {
   const hue = name === "Todos" ? 215 : hueOf(name);
   const Icon = name === "Todos" ? House : roomIcon(name);
   const art = `radial-gradient(120% 120% at 100% 0%, hsl(${hue} 85% 62% / 0.55), transparent 60%), radial-gradient(90% 90% at 0% 100%, hsl(${(hue + 50) % 360} 75% 52% / 0.4), transparent 62%)`;
@@ -66,8 +67,8 @@ export function RoomTile({ name, active, lit, total, onSelect, index }: Props) {
       <span className="relative mt-1 block text-xs text-white/75">
         {total === 0
           ? "vazio"
-          : lit > 0
-            ? `${lit} de ${total} ligados`
+          : on > 0
+            ? `${on} de ${total} ligados`
             : `${total} dispositivo${total === 1 ? "" : "s"}`}
       </span>
     </button>

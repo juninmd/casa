@@ -51,3 +51,7 @@ export interface Entity {
   value?: number;
   unit?: string;
 }
+
+/** Sensors report a reading and locks a position, so neither counts as "ligado" on a room tile. */
+export const isTurnedOn = (e: Pick<Entity, "kind" | "on" | "online" | "source">): boolean =>
+  e.on && e.online && e.source !== "lan" && e.kind !== "sensor" && e.kind !== "lock";
