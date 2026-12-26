@@ -57,7 +57,7 @@ export function AutomationsPage() {
         title="Automações"
         titleAs="h1"
         icon={<Lightning size={22} weight="duotone" />}
-        description="Gatilho, condições e ações executados localmente. Cascatas param em 5 níveis."
+        description="Gatilho, condições e ações executados neste computador. Regras de horário rodam enquanto o app estiver aberto."
       />
 
       <ul className="space-y-3">
@@ -86,7 +86,7 @@ export function AutomationsPage() {
           <div>
             <h2 className="text-base font-semibold">Simular relógio</h2>
             <p className="text-xs text-mute">
-              Dispara as regras de horário sem esperar o dia passar.
+              Testa agora as regras das 22:00, sem esperar a hora chegar.
             </p>
           </div>
           <Button
