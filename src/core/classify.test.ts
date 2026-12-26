@@ -1,11 +1,11 @@
 import { describe, expect, test } from "bun:test";
-import { LAN_FIXTURE } from "../data/lan-fixture";
+import { LAN_FIXTURE, LAN_GATEWAY } from "../data/lan-fixture";
 import { classify, isPrivateMac, vendorOf } from "./classify";
 
 const byIp = (ip: string) => {
   const h = LAN_FIXTURE.find((x) => x.ip === ip);
   if (!h) throw new Error(`fixture missing ${ip}`);
-  return classify(h);
+  return classify(h, LAN_GATEWAY);
 };
 
 describe("vendor lookup", () => {
@@ -55,5 +55,37 @@ describe("classify real-LAN fixture", () => {
   });
   test("every result carries at least one reason (explainable)", () => {
     for (const h of LAN_FIXTURE) expect(classify(h).reasons.length).toBeGreaterThan(0);
+  });
+});
+
+describe("services outrank the MAC and the address", () => {
+  const RANDOM_MAC = "7A-D1-5C-00-00-99";
+
+  test("a camera or a Tuya device with a locally administered MAC is not a phone", () => {
+    const at = (ports: number[]) => classify({ ip: "192.168.1.50", mac: RANDOM_MAC, ports });
+    expect(at([554]).kind).toBe("camera");
+    expect(at([6668]).label).toBe("Dispositivo Tuya");
+    expect(at([]).kind).toBe("phone");
+  });
+
+  test("the real gateway is the router wherever it sits, and .1 stops being one", () => {
+    const host = (ip: string) => ({ ip, mac: null, ports: [80] });
+    expect(classify(host("192.168.1.254"), "192.168.1.254")).toMatchObject({
+      kind: "router",
+      confidence: "alta",
+    });
+    expect(classify(host("192.168.1.1"), "192.168.1.254").kind).toBe("unknown");
+  });
+
+  test("without a known gateway in the subnet, .1 and .254 are only a medium guess", () => {
+    for (const ip of ["192.168.1.1", "192.168.1.254"]) {
+      expect(classify({ ip, mac: null, ports: [80] })).toMatchObject({
+        kind: "router",
+        confidence: "média",
+      });
+      expect(classify({ ip, mac: null, ports: [80] }, "10.0.0.1").kind).toBe("router");
+      const tplink = { ip, mac: "20-E1-5D-00-00-01", ports: [80] };
+      expect(classify(tplink).kind).toBe("router"); // vendor alone does not hide a home router
+    }
   });
 });

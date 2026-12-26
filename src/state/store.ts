@@ -143,9 +143,12 @@ export const useStore = create<Store>((set, get) => ({
     const seq = ++scanSeq; // a newer scan makes an older reply or failure stale
     set({ scanning: true, scanError: null });
     try {
-      const { hosts, mode } = await scanLan(prefix);
+      const { hosts, mode, gateway } = await scanLan(prefix);
       if (seq === scanSeq)
-        set({ scanned: hosts.map((host) => ({ host, c: classify(host) })), scanMode: mode });
+        set({
+          scanned: hosts.map((host) => ({ host, c: classify(host, gateway) })),
+          scanMode: mode,
+        });
     } catch (err) {
       if (seq === scanSeq) set({ scanError: err instanceof Error ? err.message : String(err) });
     } finally {
